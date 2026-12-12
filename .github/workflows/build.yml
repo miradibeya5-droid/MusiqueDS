@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkitarm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compiler
+        run: |
+          dkp-pacman -Sy --noconfirm --needed 3ds-curl 3ds-mbedtls 3ds-zlib 3ds-mpg123
+          export PATH="$DEVKITPRO/devkitARM/bin:$DEVKITPRO/tools/bin:$PATH"
+          mkdir -p romfs
+          cp /etc/ssl/certs/ca-certificates.crt romfs/cacert.pem
+          arm-none-eabi-gcc -O2 -march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft \
+            -D__3DS__ -I$DEVKITPRO/libctru/include -I$DEVKITPRO/portlibs/3ds/include \
+            main.c -o app.elf -specs=3dsx.specs \
+            -L$DEVKITPRO/portlibs/3ds/lib -L$DEVKITPRO/libctru/lib \
+            -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz -lmpg123 -lctru -lm
+          3dsxtool app.elf MusiqueDS.3dsx --romfs=romfs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusiqueDS
+          path: MusiqueDS.3dsx
