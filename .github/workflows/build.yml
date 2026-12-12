@@ -17,7 +17,8 @@ jobs:
             main.c -o app.elf -specs=3dsx.specs \
             -L$DEVKITPRO/portlibs/3ds/lib -L$DEVKITPRO/libctru/lib \
             -lcurl -lmbedtls -lmbedx509 -lmbedcrypto -lz -lmpg123 -lctru -lm
-          3dsxtool app.elf MusiqueDS.3dsx --romfs=romfs
+          smdhtool --create "MusiqueDS" "Lecteur de musique" "Moi" $DEVKITPRO/libctru/default_icon.png app.smdh
+          3dsxtool app.elf MusiqueDS.3dsx --smdh=app.smdh --romfs=romfs
       - uses: actions/upload-artifact@v4
         with:
           name: MusiqueDS
